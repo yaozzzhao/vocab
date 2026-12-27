@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from "react";
-import { BookOpen, BrainCircuit, Sparkles, ChevronRight, Filter, Trophy, Flame, Play, RotateCcw, ArrowLeft, X, Minus, Plus, ChevronDown, BookText, SpellCheck, Shuffle, Check } from "lucide-react";
+import { BookOpen, BrainCircuit, Sparkles, ChevronRight, Filter, Trophy, Flame, Play, RotateCcw, ArrowLeft, X, Minus, Plus, ChevronDown, BookText, SpellCheck, Shuffle, Check, ListChecks } from "lucide-react";
 import { Word, MistakeRecord, TestConfig, PausedTest, PausedIrregularVerbsTest } from "../types";
 import { shuffleArray } from "../utils";
 
