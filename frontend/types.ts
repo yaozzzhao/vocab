@@ -90,3 +90,9 @@ export interface PausedTest {
   currentIndex: number;
   answers: Record<string, { input: string; isCorrect: boolean }>;
 }
+
+export interface PausedIrregularVerbsTest {
+  questions: { unit: string; word: string; phonetic: string; meaning: string }[];
+  currentIndex: number;
+  answers: Record<number, { input: string; isCorrect: boolean }>;
+}

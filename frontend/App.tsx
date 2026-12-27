@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAppStore } from "./store";
-import { ViewState, TestConfig, User, UserStats, Word, PausedTest } from "./types";
+import { ViewState, TestConfig, User, UserStats, Word, PausedTest, PausedIrregularVerbsTest } from "./types";
 import { Home } from "./components/Home";
 import { VocabularyManager } from "./components/VocabularyManager";
 import { TestSession } from "./components/TestSession";
@@ -29,6 +29,7 @@ const App: React.FC = () => {
   >([]);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [pausedTest, setPausedTest] = useState<PausedTest | null>(null);
+  const [pausedIrregularVerbsTest, setPausedIrregularVerbsTest] = useState<PausedIrregularVerbsTest | null>(null);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [cpCurrent, setCpCurrent] = useState('');
   const [cpNew, setCpNew] = useState('');
@@ -332,6 +333,10 @@ const App: React.FC = () => {
               onNavigateIrregularVerbs={() => navigateTo("irregular_verbs")}
               pausedTest={pausedTest}
               onResumeTest={handleResumeTest}
+              pausedIrregularVerbsTest={pausedIrregularVerbsTest}
+              onResumeIrregularVerbsTest={() => {
+                setCurrentView("irregular_verbs");
+              }}
               isAdmin={currentUser.role === "admin"}
             />
           )}
@@ -370,7 +375,17 @@ const App: React.FC = () => {
           )}
 
           {currentView === "irregular_verbs" && (
-            <IrregularVerbsTest onNavigateHome={navigateToHome} />
+            <IrregularVerbsTest
+              onNavigateHome={navigateToHome}
+              initialState={pausedIrregularVerbsTest ?? undefined}
+              onPause={(state) => {
+                setPausedIrregularVerbsTest(state);
+                setCurrentView("home");
+              }}
+              onReady={() => {
+                setPausedIrregularVerbsTest(null);
+              }}
+            />
           )}
         </main>
 

@@ -129,7 +129,7 @@ export const NewspaperImporter: React.FC<NewspaperImporterProps> = ({ onImport }
   return (
     <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center">
           <BookOpen className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -163,7 +163,7 @@ export const NewspaperImporter: React.FC<NewspaperImporterProps> = ({ onImport }
 
       {/* Image Upload */}
       {!image && (
-        <label className="flex flex-col items-center gap-2 p-6 border-2 border-dashed border-stone-300 rounded-2xl hover:border-indigo-400 hover:bg-indigo-50/30 transition-colors cursor-pointer">
+        <label className="flex flex-col items-center gap-2 p-6 border-2 border-dashed border-stone-300 rounded-2xl hover:border-teal-400 hover:bg-teal-50/30 transition-colors cursor-pointer">
           <Upload className="w-8 h-8 text-stone-400" />
           <div className="text-center">
             <p className="text-sm font-semibold text-stone-700">Upload Newspaper Image</p>
@@ -203,7 +203,7 @@ export const NewspaperImporter: React.FC<NewspaperImporterProps> = ({ onImport }
           type="button"
           onClick={handleScan}
           disabled={scanning || !unit.trim()}
-          className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-semibold hover:from-indigo-600 hover:to-purple-700 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-teal-500 to-emerald-600 text-white rounded-xl font-semibold hover:from-teal-600 hover:to-emerald-700 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
         >
           {scanning ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

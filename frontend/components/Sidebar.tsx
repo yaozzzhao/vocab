@@ -186,7 +186,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-stone-500 flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
+              <BookOpen className="w-3.5 h-3.5 text-teal-500" />
               Words
             </span>
             <span className="font-semibold text-stone-700">{totalWords}</span>
@@ -224,7 +224,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       </div>
 
       {/* Daily Motivation */}
-      <div className="bg-gradient-to-br from-brand-50 to-indigo-50 rounded-xl border border-brand-100 p-3">
+      <div className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl border border-teal-100 p-3">
         <p className="text-xs font-semibold text-brand-700 mb-1">Daily Motivation</p>
         <p className="text-xs text-stone-600 leading-relaxed italic">
           &ldquo;{DAILY_QUOTES[dayOfYear() % DAILY_QUOTES.length]}&rdquo;

@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-import { Trash2, AlertCircle, CheckCircle2, BookOpen, Library } from "lucide-react";
+import { Trash2, AlertCircle, CheckCircle2, BookOpen, Library, Download } from "lucide-react";
 import { WordLibrary } from "./WordLibrary";
 import { ManualWordEntry } from "./ManualWordEntry";
+import { irregularVerbs } from "../data/irregular-verbs";
+import * as db from "../db";
 
 interface VocabularyManagerProps {
   currentUserId: number;
@@ -19,11 +21,27 @@ export const VocabularyManager: React.FC<VocabularyManagerProps> = ({
   const [tab, setTab] = useState<Tab>("library");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const handleClear = () => {
     if (window.confirm("Are you sure? This will permanently delete ALL imported words and learning progress.")) {
       onClearAll();
       setSuccess("All data cleared");
+    }
+  };
+
+  const handleImportIrregularVerbs = async () => {
+    if (importing) return;
+    setImporting(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      await db.addWords(irregularVerbs, currentUserId);
+      setSuccess(`Successfully imported ${irregularVerbs.length} irregular verbs`);
+    } catch (e: any) {
+      setError(e.message || "Failed to import irregular verbs");
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -76,6 +94,24 @@ export const VocabularyManager: React.FC<VocabularyManagerProps> = ({
           </button>
         </div>
       )}
+
+      {/* Import Section */}
+      <div className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl border border-teal-200/60 p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-bold text-stone-800">Irregular Verbs</h3>
+            <p className="text-sm text-stone-500">Import {irregularVerbs.length} irregular verbs into your word library</p>
+          </div>
+          <button
+            onClick={handleImportIrregularVerbs}
+            disabled={importing}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-medium hover:bg-teal-700 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            {importing ? "Importing..." : "Import"}
+          </button>
+        </div>
+      </div>
 
       {/* Tab content */}
       {tab === "library" ? (

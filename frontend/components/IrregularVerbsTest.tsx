@@ -6,24 +6,34 @@ import {
   Home,
   ChevronLeft,
   HelpCircle,
-  X,
 } from "lucide-react";
-import { irregularVerbs, IrregularVerb } from "../data/irregular-verbs";
+import { irregularVerbs } from "../data/irregular-verbs";
 import { shuffleArray, normalizeWord } from "../utils";
+import { PausedIrregularVerbsTest } from "../types";
 
 interface IrregularVerbsTestProps {
   onNavigateHome: () => void;
+  initialState?: PausedIrregularVerbsTest;
+  onPause?: (state: PausedIrregularVerbsTest) => void;
+  onReady?: () => void;
 }
 
 export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
   onNavigateHome,
+  initialState,
+  onPause,
+  onReady,
 }) => {
-  const [questions, setQuestions] = useState<IrregularVerb[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [questions, setQuestions] = useState<typeof irregularVerbs>(
+    initialState?.questions ?? []
+  );
+  const [currentIndex, setCurrentIndex] = useState(
+    initialState?.currentIndex ?? 0
+  );
   const [inputValue, setInputValue] = useState("");
   const [answers, setAnswers] = useState<
     Record<number, { input: string; isCorrect: boolean }>
-  >({});
+  >(initialState?.answers ?? {});
   const [isFinished, setIsFinished] = useState(false);
   const [attemptsLeft, setAttemptsLeft] = useState(3);
   const [isShaking, setIsShaking] = useState(false);
@@ -50,13 +60,17 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
   }, []);
 
   useEffect(() => {
-    const shuffled = shuffleArray([...irregularVerbs]);
-    setQuestions(shuffled);
-    setCurrentIndex(0);
-    setAnswers({});
-    setIsFinished(false);
-    setAttemptsLeft(3);
-    setInputValue("");
+    if (!initialState) {
+      const shuffled = shuffleArray([...irregularVerbs]);
+      setQuestions(shuffled);
+      setCurrentIndex(0);
+      setAnswers({});
+      setIsFinished(false);
+      setAttemptsLeft(3);
+      setInputValue("");
+    } else {
+      onReady?.();
+    }
   }, []);
 
   useEffect(() => {
@@ -106,12 +120,6 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
     oscillator.stop(audioCtx.current.currentTime + duration);
   };
 
-  const checkAnswer = (input: string, correctAnswer: string): boolean => {
-    const normalizedInput = normalizeWord(input);
-    const answers = correctAnswer.split("/").map((a) => normalizeWord(a.trim()));
-    return answers.includes(normalizedInput);
-  };
-
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (
@@ -122,7 +130,7 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
     )
       return;
 
-    const isCorrect = checkAnswer(inputValue, currentVerb.pastTense);
+    const isCorrect = normalizeWord(inputValue) === normalizeWord(currentVerb.word);
 
     if (isCorrect) {
       playSound("correct");
@@ -185,6 +193,15 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
     setAnswers({});
     setAttemptsLeft(3);
     setInputValue("");
+  };
+
+  const handlePause = () => {
+    onPause?.({
+      questions,
+      currentIndex,
+      answers,
+    });
+    onNavigateHome();
   };
 
   const wrongCount = Object.values(answers).filter((a) => !a.isCorrect).length;
@@ -252,10 +269,10 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
                   <div className="flex-1">
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-bold text-stone-900">{verb.base}</p>
+                        <p className="font-bold text-stone-900">{verb.meaning}</p>
                       </div>
                       <p className="text-stone-600 font-medium text-right">
-                        {verb.pastTense}
+                        {verb.word}
                       </p>
                     </div>
                     <div className="mt-2 text-sm">
@@ -297,9 +314,9 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
     <div className="max-w-lg mx-auto">
       <div className="flex items-center justify-between mb-6">
         <button
-          onClick={onNavigateHome}
+          onClick={handlePause}
           className="flex items-center gap-1.5 text-stone-400 hover:text-stone-600 transition-colors"
-          title="Exit"
+          title="Save & exit"
         >
           <ChevronLeft className="w-5 h-5" />
           <span className="text-sm font-medium">Exit</span>
@@ -338,7 +355,7 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
         <div className="text-center mb-6">
           <p className="text-sm text-stone-400 mb-2">Base Form</p>
           <p className="text-4xl font-bold text-stone-800 mb-2">
-            {currentVerb.base}
+            {currentVerb.meaning}
           </p>
         </div>
 
@@ -377,7 +394,7 @@ export const IrregularVerbsTest: React.FC<IrregularVerbsTestProps> = ({
             <div className="animate-slide-down">
               <p className="text-sm text-stone-400">Correct answer:</p>
               <p className="text-xl font-bold text-brand-600">
-                {currentVerb.pastTense}
+                {currentVerb.word}
               </p>
             </div>
           ) : feedbackState === "correct" ? (
